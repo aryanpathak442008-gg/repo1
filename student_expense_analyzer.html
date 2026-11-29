@@ -1,0 +1,237 @@
+<head>
+<title>Student Expense Analyzer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#08090b;--surface:#13161b;--ink:#ececec;--muted:#8a919c;--line:#262b33;
+  --accent:#f5c518;--accent-ink:#0a0a0a;--danger:#ff5252;--track:#20252d;
+  color-scheme:dark;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;color:var(--ink);font:400 16px/1.5 "Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:
+    radial-gradient(ellipse 60% 380px at 50% 0,rgba(245,197,24,.16),transparent 70%),
+    var(--bg);
+  min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 56px}
+header{position:relative;padding:18px 0 0;margin-bottom:22px;border-bottom:1px solid var(--line)}
+h1,h2,.big{font-family:"Bebas Neue",Impact,"Arial Narrow",sans-serif;font-weight:400;letter-spacing:.04em}
+h1{font-size:clamp(2.3rem,9vw,4rem);line-height:1;margin:0;color:var(--accent);text-shadow:0 0 28px rgba(245,197,24,.35)}
+.sub{color:var(--muted);margin:6px 0 0;max-width:46ch}
+.sky{display:block;width:100%;height:56px;margin-top:14px}
+h2{font-size:1.5rem;line-height:1.1;margin:0 0 12px;color:var(--ink)}
+.grid{display:grid;gap:16px}
+@media (min-width:820px){.grid{grid-template-columns:5fr 6fr;align-items:start}}
+.card{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:18px}
+.stack{display:grid;gap:16px}
+label{display:block;font-size:.9rem;color:var(--muted);margin-bottom:6px}
+input[type=number]{width:100%;font:inherit;font-size:1.1rem;color:var(--ink);background:#0b0d10;
+  border:1px solid var(--line);border-radius:6px;padding:12px 14px;min-height:48px}
+input:focus-visible,button:focus-visible,.chip input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.row>button{flex:0 0 auto}
+button{font:inherit;font-weight:600;border:0;border-radius:6px;min-height:48px;padding:0 18px;cursor:pointer;
+  background:var(--accent);color:var(--accent-ink)}
+button:active{filter:brightness(.9)}
+button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+button.tiny{min-height:36px;padding:0 10px;font-size:.85rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--line);
+  border-radius:4px;background:#0b0d10;cursor:pointer}
+.chip i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.chip input:checked+span{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.msg{min-height:1.4em;font-size:.9rem;margin:10px 0 0;color:var(--danger)}
+.hero p{margin:0;color:var(--muted)}
+.hero .big{font-size:clamp(3rem,13vw,5rem);line-height:1;margin:4px 0;color:var(--accent);text-shadow:0 0 30px rgba(245,197,24,.3)}
+.hero .big.over{color:var(--danger);text-shadow:0 0 30px rgba(255,82,82,.3)}
+.bar{display:flex;height:14px;border-radius:3px;background:var(--track);overflow:hidden;margin:16px 0 10px}
+.bar div{height:100%;transition:width .35s ease}
+.cats{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.cats .top{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
+.cats .name{display:flex;align-items:center;gap:8px}
+.cats .name i{width:10px;height:10px;border-radius:2px}
+.cats .mini{height:5px;border-radius:2px;background:var(--track);overflow:hidden}
+.cats .mini div{height:100%;transition:width .35s ease}
+.tag{font-size:.78rem;border:1px solid var(--accent);color:var(--accent);border-radius:3px;padding:1px 8px}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.log li:first-child{border-top:0}
+.log .amt{margin-left:auto;font-variant-numeric:tabular-nums}
+.empty{color:var(--muted);margin:0}
+.foot{display:flex;justify-content:flex-end;margin-top:16px}
+@media (prefers-reduced-motion:reduce){.bar div,.cats .mini div{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Student Expense Analyzer</h1>
+    <p class="sub">Even the Dark Knight watches his budget. Log your spending and see where the money goes after dark.</p>
+    <svg class="sky" viewBox="0 0 600 56" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#13161b" d="M0 56V34h24V20h18v14h16V8h20v26h14V24h22V12h16v22h18V26h26V14h18v20h20V4h16v30h22V22h20v12h18V16h24v18h16V28h28V10h18v24h20V20h22v14h18V24h24v32z"/>
+      <g fill="#f5c518" opacity=".75"><rect x="70" y="14" width="3" height="3"/><rect x="196" y="20" width="3" height="3"/><rect x="342" y="10" width="3" height="3"/><rect x="470" y="14" width="3" height="3"/><rect x="540" y="26" width="3" height="3"/></g>
+    </svg>
+  </header>
+
+  <div class="grid">
+    <div class="stack">
+      <section class="card">
+        <h2>Monthly budget</h2>
+        <label for="budget">Budget (Rs.)</label>
+        <div class="row">
+          <input id="budget" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 4000">
+          <button id="saveBudget" type="button">Save budget</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Add expense</h2>
+        <div class="chips" id="chips" role="radiogroup" aria-label="Category"></div>
+        <label for="amount">Amount spent (Rs.)</label>
+        <div class="row">
+          <input id="amount" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 120">
+          <button id="add" type="button">Add expense</button>
+        </div>
+        <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+
+    <div class="stack">
+      <section class="card hero" aria-live="polite">
+        <p id="heroLabel">Set a budget to begin</p>
+        <div class="big" id="heroBig">Rs. 0</div>
+        <p id="heroSub">Nothing spent yet.</p>
+        <div class="bar" id="bar" aria-hidden="true"></div>
+        <p id="highest"></p>
+      </section>
+
+      <section class="card">
+        <h2>Summary by category</h2>
+        <ul class="cats" id="cats"></ul>
+      </section>
+
+      <section class="card">
+        <h2>Expenses</h2>
+        <ul class="log" id="log"></ul>
+        <div class="foot"><button class="ghost tiny" id="reset" type="button">Clear everything</button></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var CATS=[["Food","#f5c518"],["Travel","#4fa3ff"],["Books","#8f7bff"],["Entertainment","#ff6b9a"],["Shopping","#ff9f43"],["Other","#8a919c"]];
+  var KEY="student-expense-analyzer";
+  var state={budget:null,items:[],next:1};
+  try{var raw=localStorage.getItem(KEY);if(raw){var s=JSON.parse(raw);if(s&&Array.isArray(s.items)){state=s;}}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+  var $=function(id){return document.getElementById(id)};
+  var fmt=function(n){return "Rs. "+Number(n).toLocaleString("en-IN",{maximumFractionDigits:2})};
+  var selected="Food";
+
+  var chips=$("chips");
+  CATS.forEach(function(c,i){
+    var l=document.createElement("label");l.className="chip";
+    l.innerHTML='<input type="radio" name="cat" value="'+c[0]+'"'+(i===0?" checked":"")+'><span><i style="background:'+c[1]+'"></i>'+c[0]+'</span>';
+    l.firstChild.addEventListener("change",function(e){selected=e.target.value});
+    chips.appendChild(l);
+  });
+
+  function say(t){$("msg").textContent=t||""}
+
+  function totals(){
+    var t={};CATS.forEach(function(c){t[c[0]]=0});
+    state.items.forEach(function(x){t[x.cat]+=x.amt});
+    return t;
+  }
+
+  function render(){
+    var t=totals(),total=0;
+    CATS.forEach(function(c){total+=t[c[0]]});
+    var hasBudget=state.budget!==null;
+    if(hasBudget&&document.activeElement!==$("budget")){$("budget").value=state.budget}
+
+    var big=$("heroBig");
+    if(!hasBudget){
+      $("heroLabel").textContent="Set a budget to begin";
+      big.textContent=fmt(total);big.className="big";
+      $("heroSub").textContent=total>0?"spent so far":"Nothing spent yet.";
+    }else if(total>state.budget){
+      $("heroLabel").textContent="Over budget by";
+      big.textContent=fmt(total-state.budget);big.className="big over";
+      $("heroSub").textContent=fmt(total)+" spent of "+fmt(state.budget);
+    }else{
+      $("heroLabel").textContent="Within budget. Remaining";
+      big.textContent=fmt(state.budget-total);big.className="big";
+      $("heroSub").textContent=fmt(total)+" spent of "+fmt(state.budget);
+    }
+
+    var base=Math.max(hasBudget?state.budget:0,total)||1;
+    $("bar").innerHTML=CATS.map(function(c){
+      return '<div style="width:'+(t[c[0]]/base*100)+'%;background:'+c[1]+'" title="'+c[0]+'"></div>';
+    }).join("");
+
+    var top=null,topAmt=0;
+    CATS.forEach(function(c){if(t[c[0]]>topAmt){topAmt=t[c[0]];top=c[0]}});
+    $("highest").textContent=total>0?"Highest spending category: "+top+" ("+fmt(topAmt)+")":"";
+
+    $("cats").innerHTML=CATS.map(function(c){
+      var pct=total>0?t[c[0]]/total*100:0;
+      return '<li><div class="top"><span class="name"><i style="background:'+c[1]+'"></i>'+c[0]+
+        (c[0]===top?' <span class="tag">highest</span>':'')+'</span><span>'+fmt(t[c[0]])+
+        '</span></div><div class="mini"><div style="width:'+pct+'%;background:'+c[1]+'"></div></div></li>';
+    }).join("");
+
+    var log=$("log");
+    if(!state.items.length){log.innerHTML='<li><p class="empty">No expenses logged. Pick a category and add your first one.</p></li>'}
+    else{
+      log.innerHTML=state.items.slice().reverse().map(function(x){
+        var col=CATS.filter(function(c){return c[0]===x.cat})[0][1];
+        return '<li><i style="width:10px;height:10px;border-radius:2px;background:'+col+'"></i><span>'+x.cat+
+          '</span><span class="amt">'+fmt(x.amt)+'</span><button class="ghost tiny" data-id="'+x.id+
+          '" type="button" aria-label="Remove '+x.cat+' expense of '+fmt(x.amt)+'">Remove</button></li>';
+      }).join("");
+    }
+  }
+
+  $("saveBudget").addEventListener("click",function(){
+    var v=parseFloat($("budget").value);
+    if(isNaN(v)||v<0){say("Enter a budget of 0 or more.");return}
+    state.budget=v;save();say("");render();
+  });
+  $("add").addEventListener("click",function(){
+    var v=parseFloat($("amount").value);
+    if(isNaN(v)||v<=0){say("Enter an amount greater than 0.");return}
+    state.items.push({id:state.next++,cat:selected,amt:v});
+    $("amount").value="";save();say("");render();$("amount").focus();
+  });
+  $("amount").addEventListener("keydown",function(e){if(e.key==="Enter")$("add").click()});
+  $("budget").addEventListener("keydown",function(e){if(e.key==="Enter")$("saveBudget").click()});
+  $("log").addEventListener("click",function(e){
+    var id=e.target.getAttribute&&e.target.getAttribute("data-id");
+    if(!id)return;
+    state.items=state.items.filter(function(x){return String(x.id)!==id});
+    save();render();
+  });
+  var armed=false,timer=null;
+  $("reset").addEventListener("click",function(){
+    var b=$("reset");
+    if(!armed){armed=true;b.textContent="Tap again to confirm";timer=setTimeout(function(){armed=false;b.textContent="Clear everything"},3000);return}
+    clearTimeout(timer);armed=false;b.textContent="Clear everything";
+    state={budget:null,items:[],next:1};$("budget").value="";save();render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
